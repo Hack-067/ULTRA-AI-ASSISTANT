@@ -21,3 +21,6 @@ local.properties
 .android-sdk/
 .idea/
 *.iml
+
+# Runtime task data
+memory/tasks.json
