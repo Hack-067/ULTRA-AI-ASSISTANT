@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ULTRA</string>
+    <string name="accessibility_service_description">Optional ULTRA accessibility integration. Enable only if you understand and want this feature.</string>
+</resources>
