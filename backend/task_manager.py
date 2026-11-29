@@ -7,18 +7,22 @@ TASKS_FILE = PROJECT_ROOT / "memory" / "tasks.json"
 _LOCK = Lock()
 
 
+def _read_tasks_unlocked():
+    if not TASKS_FILE.exists():
+        return []
+    try:
+        with TASKS_FILE.open("r", encoding="utf-8") as file:
+            tasks = json.load(file)
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"Unable to load ULTRA tasks: {error}") from error
+    if not isinstance(tasks, list):
+        raise ValueError("ULTRA tasks file must contain a JSON array")
+    return tasks
+
+
 def get_tasks():
     with _LOCK:
-        if not TASKS_FILE.exists():
-            return []
-        try:
-            with TASKS_FILE.open("r", encoding="utf-8") as file:
-                tasks = json.load(file)
-        except (OSError, json.JSONDecodeError) as error:
-            raise RuntimeError(f"Unable to load ULTRA tasks: {error}") from error
-        if not isinstance(tasks, list):
-            raise ValueError("ULTRA tasks file must contain a JSON array")
-        return tasks
+        return _read_tasks_unlocked()
 
 
 def add_task(task):
@@ -26,7 +30,7 @@ def add_task(task):
         raise TypeError("task must be a string or dictionary")
     with _LOCK:
         TASKS_FILE.parent.mkdir(parents=True, exist_ok=True)
-        tasks = get_tasks()
+        tasks = _read_tasks_unlocked()
         tasks.append(task)
         temporary_file = TASKS_FILE.with_suffix(".json.tmp")
         with temporary_file.open("w", encoding="utf-8") as file:
