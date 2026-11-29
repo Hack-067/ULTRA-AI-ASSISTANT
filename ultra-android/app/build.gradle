@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 def ultraApiBaseUrl = project.findProperty("ULTRA_API_BASE_URL") ?: "https://your-ultra-api.example.com/chat"
