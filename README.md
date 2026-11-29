@@ -1,10 +1,19 @@
+---
+title: ULTRA AI Assistant
+emoji: 🤖
+colorFrom: indigo
+colorTo: blue
+sdk: docker
+app_port: 7860
+---
+
 # ULTRA AI Assistant
 
 ULTRA is a personal assistant project with a Python API, a basic Android chat client, and a hosted AI provider connection. The AI model runs remotely through an OpenAI-compatible provider API; it is **not downloaded or run on your laptop**.
 
 ## Current project status
 
-- FastAPI backend with `/health` and `/chat` endpoints.
+- FastAPI backend with `/`, `/health`, and `/chat` endpoints.
 - Hosted-model connection configured with `HF_TOKEN`, `HF_MODEL`, and `HF_BASE_URL`.
 - Configurable system prompt in `backend/system_prompt.txt`.
 - Local JSON helpers for memory and tasks (these are not cloud-persistent).
@@ -25,10 +34,10 @@ From the repository root:
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-$env:HF_TOKEN = "paste-your-Hugging-Face-token-in-this-terminal"
+$env:HF_TOKEN = "paste-your-new-Hugging-Face-token-in-this-terminal"
 $env:HF_MODEL = "Qwen/Qwen2.5-Coder-32B-Instruct"
 uvicorn backend.api:app --reload
 ```
@@ -51,7 +60,21 @@ pytest -q
 
 The tests mock the model provider; they do not consume AI credits or require an HF token.
 
-## 3. Configure the Android app
+## 3. Deploy to Hugging Face Spaces (Docker)
+
+This repository is configured as a Docker Space. Create a new Space at [https://huggingface.co/new-space](https://huggingface.co/new-space), choose **Docker**, and connect/push this repository using the Space's Git instructions. The container listens on port 7860.
+
+In the Space settings, add these runtime variables/secrets:
+
+- `HF_TOKEN` — add your newly created token as a **Secret**, never as a normal variable or repository file.
+- `HF_MODEL` — optional model identifier; the code has a default.
+- `HF_BASE_URL` — optional API base URL; the code has a default.
+
+**Security:** keep the Space private while the API has no user authentication or rate limiting. Do not share its endpoint or build an APK pointing to it until authentication and abuse controls have been added. Never paste your token into ChatGPT or GitHub source files. Do not reuse the token that was previously exposed.
+
+The Space may sleep or have limited free resources/quotas. Files written inside the container may be lost when it restarts; the current JSON memory/task helpers are not durable cloud storage.
+
+## 4. Configure the Android app
 
 Open the `ultra-android` folder in Android Studio and allow Gradle sync. The app reads its backend URL from the Gradle property `ULTRA_API_BASE_URL`.
 
@@ -64,26 +87,14 @@ gradle -PULTRA_API_BASE_URL=http://10.0.2.2:8000/chat assembleDebug
 For a deployed server, use its HTTPS chat endpoint:
 
 ```powershell
-gradle -PULTRA_API_BASE_URL=https://YOUR-HOST.example.com/chat assembleDebug
+gradle -PULTRA_API_BASE_URL=https://YOUR-SPACE.hf.space/chat assembleDebug
 ```
 
-The example URL in the Gradle file is intentionally a placeholder. Replace it before building a usable APK. The text-chat screen is the primary Android entry point. The floating voice service is optional and requires microphone and overlay permission flows before it should be enabled in a production app.
+Replace the example URL with the actual Space URL. The floating voice service is optional and requires microphone and overlay permission flows before it should be enabled in production.
 
-## 4. Deploy the backend
+## 5. Other hosting option
 
-Deploy the repository's Python service on a host that supports Python web services. Configure these environment variables in the hosting provider's secret/environment settings:
-
-- `HF_TOKEN` — required secret from your Hugging Face account.
-- `HF_MODEL` — optional model identifier; defaults to `Qwen/Qwen2.5-Coder-32B-Instruct`.
-- `HF_BASE_URL` — optional OpenAI-compatible API base URL; defaults to `https://router.huggingface.co/v1`.
-
-Build command:
-
-```bash
-pip install -r requirements.txt
-```
-
-Start command:
+For a conventional Python host, install dependencies with `pip install -r requirements.txt` and start with:
 
 ```bash
 uvicorn backend.api:app --host 0.0.0.0 --port $PORT
@@ -91,9 +102,7 @@ uvicorn backend.api:app --host 0.0.0.0 --port $PORT
 
 Health-check path: `/health`.
 
-A free hosting tier may sleep, impose usage limits, or change its terms. GitHub stores the source and runs CI; it does not by itself provide an always-on FastAPI server. Before exposing this API to the public internet or sharing an APK, add user authentication, abuse/rate limiting, and a persistent database. Do not assume an unprotected public chat endpoint is private.
-
-## 5. Important limitations
+## 6. Important limitations
 
 - JSON memory and task files are suitable only for local development or a single persistent disk. Ephemeral cloud filesystems can reset on redeploy/restart; use a managed database before relying on memory or reminders.
 - The current `/chat` endpoint is stateless: it sends one user message plus the system prompt. Conversation history is not stored.
@@ -111,4 +120,5 @@ tests/                   Python tests
 ultra-android/           Android client
 .github/workflows/       CI workflow
 requirements.txt         Root development dependencies
+Dockerfile               Hugging Face Spaces container
 ```
