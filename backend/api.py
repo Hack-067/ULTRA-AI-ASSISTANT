@@ -2,6 +2,7 @@ import logging
 import os
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 try:
@@ -10,12 +11,18 @@ except ImportError:  # Support running this file directly from backend/.
     from ultra_agent import create_client, load_system_prompt, MODEL
 
 logger = logging.getLogger(__name__)
-app = FastAPI(title="ULTRA API", version="0.2.0")
+app = FastAPI(title="ULTRA API", version="0.3.0")
 _client = None
 
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8_000)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    """Send Space visitors to the interactive API documentation."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")
