@@ -1,28 +1,36 @@
 plugins {
-
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
+def ultraApiBaseUrl = project.findProperty("ULTRA_API_BASE_URL") ?: "https://your-ultra-api.example.com/chat"
+
 android {
-
     namespace 'com.ultra'
-
     compileSdk 34
-
     defaultConfig {
-
         applicationId "com.ultra"
-
         minSdk 26
-
         targetSdk 34
-
-        versionCode 1
-
-        versionName "1.0"
+        versionCode 2
+        versionName "0.2.0"
     }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            buildConfigField "String", "API_BASE_URL", "\""+ultraApiBaseUrl+"\""
+        }
+        release {
+            buildConfigField "String", "API_BASE_URL", "\""+ultraApiBaseUrl+"\""
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
 }
 
 dependencies {
-
 }

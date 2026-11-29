@@ -1,3 +1,6 @@
-openai
-requests
-SpeechRecognition
+# Install the hosted API dependencies with: pip install -r requirements.txt
+-r backend/requirements.txt
+
+# Developer/test dependency
+pytest>=8,<9
+httpx>=0.27,<1

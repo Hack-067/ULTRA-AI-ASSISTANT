@@ -1,12 +1,26 @@
-# Python generated files
+# Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.venv/
+venv/
 
-# Android and Gradle generated files
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Local data / databases
+*.db
+*.sqlite3
+
+# Android and Gradle
 .gradle/
 **/build/
 local.properties
 .android-sdk/
+.idea/
+*.iml
 
-# Local secrets
-.env
+# Runtime task data
+memory/tasks.json
