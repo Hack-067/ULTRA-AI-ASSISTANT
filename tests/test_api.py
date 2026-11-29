@@ -71,3 +71,14 @@ def test_memory_rejects_non_object(tmp_path, monkeypatch):
     monkeypatch.setattr(memory_manager, "MEMORY_FILE", target)
     with pytest.raises(ValueError):
         memory_manager.load_memory()
+
+
+def test_task_manager_persists_tasks(tmp_path, monkeypatch):
+    from backend import task_manager
+
+    target = tmp_path / "tasks.json"
+    monkeypatch.setattr(task_manager, "TASKS_FILE", target)
+    assert task_manager.add_task({"title": "Review ULTRA"}) == [
+        {"title": "Review ULTRA"}
+    ]
+    assert task_manager.get_tasks() == [{"title": "Review ULTRA"}]
