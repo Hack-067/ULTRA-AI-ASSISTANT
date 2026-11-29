@@ -17,7 +17,7 @@ def scan_repo(path="."):
     for current_root, dirs, filenames in os.walk(root_path):
         dirs[:] = [name for name in dirs if name not in IGNORED_DIRS]
         for filename in filenames:
-            if filename in {".env", ".env.local", ".env.production"}:
+            if filename.startswith(".env") and filename != ".env.example":
                 continue
             files.append(str(Path(current_root) / filename))
     return sorted(files)
